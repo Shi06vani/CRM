@@ -44,10 +44,10 @@ export default function CustomersPage() {
         }
       />
 
-      <div className="mb-4 flex items-center justify-end gap-3">
-        <div className="flex w-full items-center gap-3 sm:w-auto">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <RowsPerPage size={pg.size} setSize={pg.setSize} />
+        <div className="flex min-w-0 flex-1 justify-end">
           <SearchInput value={q} onChange={setQ} placeholder="Search name, mobile or city" className="sm:w-80" />
-          <RowsPerPage size={pg.size} setSize={pg.setSize} />
         </div>
       </div>
 

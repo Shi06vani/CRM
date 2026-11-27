@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, CheckCircle2, XCircle } from "lucide-react";
+import { CalendarClock, CalendarRange, CheckCircle2, X, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ContactActions } from "@/components/ContactActions";
 import { LostModal, RenewModal } from "@/components/RenewalModals";
@@ -13,6 +13,7 @@ import {
   EmptyState,
   GroupLabel,
   GroupRow,
+  Input,
   PageHeader,
   Pagination,
   SearchInput,
@@ -29,7 +30,7 @@ import { isRenewalDue, reminderMessage } from "@/lib/insurance";
 import { useStore } from "@/lib/store";
 import { RENEWAL_TONE, TYPE_TONE, urgency, type Tone } from "@/lib/theme";
 import { RENEWAL_STATUSES, type Customer, type Policy } from "@/lib/types";
-import { daysUntil, formatDate, formatINR, formatINRShort } from "@/lib/utils";
+import { cn, daysUntil, formatDate, formatINR, formatINRShort } from "@/lib/utils";
 
 type Bucket = "all" | "overdue" | "week" | "15" | "30" | "60" | "lost";
 
@@ -51,8 +52,16 @@ export default function RenewalsPage() {
   const [q, setQ] = useState("");
   const [renewing, setRenewing] = useState<Policy | null>(null);
   const [losing, setLosing] = useState<Policy | null>(null);
+  // Date-wise filter on the renewal / due date
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const dateInvalid = !!from && !!to && to < from;
+  const inRange = (p: Policy) => dateInvalid || ((!from || p.endDate >= from) && (!to || p.endDate <= to));
 
-  const due = policies.filter(isRenewalDue).sort((a, b) => a.endDate.localeCompare(b.endDate));
+  const due = policies
+    .filter(isRenewalDue)
+    .filter(inRange)
+    .sort((a, b) => a.endDate.localeCompare(b.endDate));
   const working = due.filter((p) => p.renewalStatus !== "Lost");
   const lost = due.filter((p) => p.renewalStatus === "Lost");
 
@@ -75,7 +84,7 @@ export default function RenewalsPage() {
 
   // Paginate across groups, then regroup the rows of the current page
   const flat = shown.flatMap((s) => s.items.map((p) => ({ p, key: s.key })));
-  const pg = usePagination(flat, `${bucket}|${q}`);
+  const pg = usePagination(flat, `${bucket}|${q}|${from}|${to}`);
   const pageSections = shown
     .map((s) => ({ ...s, pageItems: pg.pageItems.filter((x) => x.key === s.key).map((x) => x.p) }))
     .filter((s) => s.pageItems.length);
@@ -132,9 +141,42 @@ export default function RenewalsPage() {
       </div>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button variant={bucket === "lost" ? "primary" : "secondary"} size="sm" className="h-9 self-start sm:self-auto" onClick={() => setBucket(bucket === "lost" ? "all" : "lost")}>
-          <XCircle /> Show lost ({lost.length})
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-slate-500">
+              <CalendarRange className="h-4 w-4 text-slate-400" />
+              <span className="hidden sm:inline">From</span>
+              <Input
+                type="date"
+                value={from}
+                max={to || undefined}
+                onChange={(e) => setFrom(e.target.value)}
+                aria-label="Due from"
+                className={cn("h-9 w-[140px] py-1.5", dateInvalid && "border-red-400")}
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-500">
+              <span className="whitespace-nowrap">to</span>
+              <Input
+                type="date"
+                value={to}
+                min={from || undefined}
+                onChange={(e) => setTo(e.target.value)}
+                aria-label="Due to"
+                className={cn("h-9 w-[140px] py-1.5", dateInvalid && "border-red-400")}
+              />
+            </label>
+            {(from || to) && (
+              <Button size="sm" variant="ghost" className="h-9" onClick={() => (setFrom(""), setTo(""))}>
+                <X /> Clear
+              </Button>
+            )}
+          </div>
+          <Button variant={bucket === "lost" ? "primary" : "secondary"} size="sm" className="h-9 whitespace-nowrap" onClick={() => setBucket(bucket === "lost" ? "all" : "lost")}>
+            <XCircle /> Show lost ({lost.length})
+          </Button>
+          {dateInvalid && <p className="w-full text-xs font-medium text-red-600">● &quot;To&quot; date must be on or after the &quot;From&quot; date</p>}
+        </div>
         <div className="flex items-center gap-3 sm:ml-auto">
           <SearchInput value={q} onChange={setQ} placeholder="Search customer, mobile, policy or vehicle" className="sm:w-80" />
           <RowsPerPage size={pg.size} setSize={pg.setSize} />

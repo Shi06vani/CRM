@@ -2,6 +2,7 @@
 
 import { Bell, CheckCheck } from "lucide-react";
 import { useState } from "react";
+import { PushSettings } from "@/components/PushSettings";
 import {
   Badge,
   Button,
@@ -48,6 +49,8 @@ export default function NotificationsPage() {
           </Button>
         }
       />
+
+      <PushSettings />
 
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0 flex-1">

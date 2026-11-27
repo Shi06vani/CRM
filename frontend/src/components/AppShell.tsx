@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { PUBLIC_ROUTES, useAuth } from "@/lib/auth";
+import { claimDailyDigest, dailyDigestEnabled, notificationPermission, showBrowserNotification } from "@/lib/firebase";
 import { isRenewalDue } from "@/lib/insurance";
 import { KIND_ICON, relativeDay } from "@/lib/notifications";
 import { useStore } from "@/lib/store";
@@ -295,6 +296,25 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
+/* ---------------- daily summary ---------------- */
+
+/** Once a day, a browser notification that sums up what needs attention */
+function DailyDigest() {
+  const { items } = useNotifications();
+  const { ready } = useStore();
+  useEffect(() => {
+    if (!ready || notificationPermission() !== "granted" || !dailyDigestEnabled()) return;
+    const overdue = items.filter((n) => n.kind === "renewal" && n.tone === "danger").length;
+    const dueSoon = items.filter((n) => n.kind === "renewal" && n.tone === "warning").length;
+    const tasks = items.filter((n) => n.kind === "task").length;
+    if (!overdue && !dueSoon && !tasks) return;
+    if (!claimDailyDigest(todayISO())) return;
+    const parts = [overdue && `${overdue} overdue`, dueSoon && `${dueSoon} renewals this week`, tasks && `${tasks} tasks due`].filter(Boolean);
+    showBrowserNotification("Your BimaDesk summary for today", parts.join(" · "), "/notifications");
+  }, [ready, items]);
+  return null;
+}
+
 /* ---------------- shell ---------------- */
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -348,6 +368,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
+      <DailyDigest />
       <div className="lg:pl-60">
         <TopBar onMenu={() => setOpen(true)} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

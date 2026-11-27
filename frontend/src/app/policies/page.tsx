@@ -3,7 +3,7 @@
 import { Download, FileText, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PolicyFormModal } from "@/components/forms";
-import { Badge, Button, Card, Cell, EmptyState, FilterPills, Pagination, PageHeader, SearchInput, Select, THead, Table, Td, Th, Tr, RowsPerPage, usePagination } from "@/components/ui";
+import { Badge, Button, Card, Cell, EmptyState, Pagination, PageHeader, SearchInput, Select, THead, Table, Td, Th, Tr, RowsPerPage, usePagination } from "@/components/ui";
 import { effectiveStatus } from "@/lib/insurance";
 import { useStore } from "@/lib/store";
 import { POLICY_STATUS_TONE, TYPE_TONE, urgency } from "@/lib/theme";
@@ -59,18 +59,19 @@ export default function PoliciesPage() {
         }
       />
 
-      <div className="mb-4 space-y-3">
-        <FilterPills
-          value={type}
-          onChange={setType}
-          options={(["All", ...INSURANCE_TYPES] as TypeFilter[]).map((t) => ({
-            value: t,
-            label: t,
-            count: policies.filter((p) => (t === "All" || p.type === t) && byStatus(p)).length,
-          }))}
-        />
+      <div className="mb-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="All statuses" options={POLICY_STATUSES} className="h-9 py-1.5 sm:w-48" />
+          <Select
+            value={type}
+            onChange={(e) => setType(e.target.value as TypeFilter)}
+            aria-label="Insurance type"
+            options={(["All", ...INSURANCE_TYPES] as TypeFilter[]).map((t) => ({
+              value: t,
+              label: `${t === "All" ? "All types" : t} (${policies.filter((p) => (t === "All" || p.type === t) && byStatus(p)).length})`,
+            }))}
+            className="h-9 py-1.5 sm:w-48"
+          />
+          <Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="All statuses" options={POLICY_STATUSES} className="h-9 py-1.5 sm:w-48" aria-label="Status" />
           <div className="flex items-center gap-3 sm:ml-auto">
             <SearchInput value={q} onChange={setQ} placeholder="Search policy no., customer, insurer, vehicle" className="sm:w-80" />
             <RowsPerPage size={pg.size} setSize={pg.setSize} />

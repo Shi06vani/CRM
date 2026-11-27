@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Circle, FileText, Mail, MapPin, MessageCircle, Paperclip, Pencil, Phone, Plus, Trash2, Upload, User, Users } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Mail, MapPin, MessageCircle, Paperclip, Pencil, Phone, Plus, Trash2, Upload, User, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { effectiveStatus, sumInsuredLabel } from "@/lib/insurance";
 import { useStore } from "@/lib/store";
 import { POLICY_STATUS_TONE, TYPE_TONE, urgency } from "@/lib/theme";
 import { DOC_KINDS, RELATIONS, type DocKind, type Policy, type Relation } from "@/lib/types";
-import { age, daysUntil, formatDate, formatINR, todayISO, uid, whatsappLink } from "@/lib/utils";
+import { age, cn, daysUntil, formatDate, formatINR, todayISO, uid, whatsappLink } from "@/lib/utils";
 import { first, rules, useFormValidation } from "@/lib/validation";
 
 const KYC_REQUIRED: DocKind[] = ["Aadhaar", "PAN", "Photo"];
@@ -25,6 +25,8 @@ export default function CustomerDetailPage() {
   const [familyOpen, setFamilyOpen] = useState(false);
   const [docKind, setDocKind] = useState<DocKind>("Aadhaar");
   const fileRef = useRef<HTMLInputElement>(null);
+  // Which document type the next picked file belongs to (set right before opening the picker)
+  const kindRef = useRef<DocKind>("Aadhaar");
 
   if (!customer) {
     return (
@@ -39,7 +41,7 @@ export default function CustomerDetailPage() {
   const onFiles = (files: FileList | null) => {
     if (!files?.length) return;
     // Frontend-only for now: we keep the file name; the backend will store the actual file
-    const docs = Array.from(files).map((f) => ({ id: uid("d"), name: f.name, kind: docKind, uploadedAt: todayISO() }));
+    const docs = Array.from(files).map((f) => ({ id: uid("d"), name: f.name, kind: kindRef.current, uploadedAt: todayISO() }));
     updateCustomer(customer.id, { documents: [...customer.documents, ...docs] });
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -227,15 +229,37 @@ export default function CustomerDetailPage() {
               {KYC_REQUIRED.map((k) => {
                 const has = customer.documents.some((d) => d.kind === k);
                 return (
-                  <Badge key={k} tone={has ? "success" : "neutral"}>
-                    {has ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />} {k}
-                  </Badge>
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      kindRef.current = k;
+                      setDocKind(k);
+                      fileRef.current?.click();
+                    }}
+                    title={has ? `${k} uploaded. Click to add another` : `Upload ${k}`}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
+                      has
+                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
+                        : "border-dashed bg-white text-slate-600 ring-slate-300 hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-300"
+                    )}
+                  >
+                    {has ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />}
+                    {k}
+                  </button>
                 );
               })}
             </div>
             <div className="flex gap-2">
               <Select value={docKind} onChange={(e) => setDocKind(e.target.value as DocKind)} options={DOC_KINDS} className="flex-1" />
-              <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  kindRef.current = docKind;
+                  fileRef.current?.click();
+                }}
+              >
                 <Upload /> Upload
               </Button>
               <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
