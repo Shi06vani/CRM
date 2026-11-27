@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+/*
+ * THEME COLOURS: change these to re-brand the whole app.
+ * brand-*  = primary colour (buttons, selection, links)   -> Royal indigo-violet
+ * navy-*   = dark sidebar / dark panels                   -> Deep ink violet
+ * canvas   = page background
+ */
+@theme {
+  --color-brand-50: #f4f2ff;
+  --color-brand-100: #ebe6ff;
+  --color-brand-200: #d8cfff;
+  --color-brand-300: #bcaaff;
+  --color-brand-400: #9c80fb;
+  --color-brand-500: #7f5cf5;
+  --color-brand-600: #6b45e8;
+  --color-brand-700: #5a36cc;
+  --color-brand-800: #4a2da6;
+  --color-brand-900: #3e2885;
+  --color-brand-950: #251653;
+
+  --color-navy-900: #16122c;
+  --color-navy-800: #1f1a3e;
+  --color-navy-700: #2b2554;
+
+  --color-canvas: #f6f5fb;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: #0f172a;
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Money and counts line up nicely in tables */
+td,
+dd,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.12); }
+  66% { transform: translate(-30px, 25px) scale(0.92); }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes ring-pulse {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.animate-fade-up { animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-in { animation: fade-in 0.8s ease both; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-blob { animation: blob 14s ease-in-out infinite; }
+.animate-pop { animation: pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-shake { animation: shake 0.4s ease; }
+.animate-draw { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw 0.6s 0.45s ease forwards; }
+.animate-gradient { background-size: 200% auto; animation: gradient-pan 4s linear infinite; }
+.animate-ring-pulse { animation: ring-pulse 2s ease-out infinite; }
+.animate-progress { transform-origin: left; animation: progress linear forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

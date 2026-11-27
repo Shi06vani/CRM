@@ -1,0 +1,15 @@
+# Dependencies
+node_modules
+
+# Secrets (keep .env.example files)
+.env
+.env.*
+!.env.example
+
+# Build output
+.next
+dist
+
+# Local editor / tool settings
+.claude/
+.DS_Store
